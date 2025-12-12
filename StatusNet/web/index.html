@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Monitor de Rede</title>
+</head>
+<body>
+  <h1>Monitor de Rede</h1>
+  <button onclick="loadDevices()">Recarregar</button>
+  <ul id="list"></ul>
+
+  <h2>Cadastrar Dispositivo</h2>
+  <input id="name" placeholder="Nome">
+  <input id="ip" placeholder="IP">
+  <button onclick="addDevice()">Cadastrar</button>
+
+<script>
+async function loadDevices(){
+  const r = await fetch('http://localhost:3000/devices');
+  const data = await r.json();
+  document.getElementById('list').innerHTML = data.map(d =>
+    `<li>${d.name} (${d.ip_address}) <button onclick="testDevice(${d.id})">Testar</button></li>`
+  ).join('');
+}
+async function addDevice(){
+  await fetch('http://localhost:3000/devices',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({name:document.getElementById('name').value,ip_address:document.getElementById('ip').value})});
+  loadDevices();
+}
+async function testDevice(id){
+  await fetch(`http://localhost:3000/devices/${id}/test`,{method:'POST'});
+  alert('Teste realizado!');
+}
+loadDevices();
+</script>
+</body>
+</html>
